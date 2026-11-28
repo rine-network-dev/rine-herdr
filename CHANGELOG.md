@@ -4,6 +4,28 @@ All notable changes to `@rine-network/herdr` are documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-11-28
+
+The daemon trusts a project's `.rine/` only when it would be used as an identity.
+
+**What you will see differently:**
+
+- A Claude Code delivery lease under `<repo>/.rine/` defers the daemon only when that `.rine/` is yours,
+  private, and was made, bound or adopted in that place. A copied or cloned `.rine/` is ignored until
+  `rine identity adopt --confirm <handle>` is run in it. The lease is read in the identity the `.rine/` link
+  named when it was checked, so a link re-pointed after the check is not followed.
+- The daemon reads the Claude Code plugin's lease where the plugin keeps it now, one per agent under
+  `state/cc/agents/<agent id>/lease.json`, so it still defers to a Claude Code session that delivers for the
+  pane's agent and still warns at bind when a live lease belongs to another agent. It needs a plugin that
+  keeps per-agent state; a lease at the old shared `state/cc/lease.json` is not read. The Claude Code plugin
+  writes the per-agent lease from 0.9.0 on, so an older plugin's notifications do not reach herdr.
+
+### Changed
+
+- The line `no rine identity found in <dir>` names the dir the daemon was given, not one re-resolved from its
+  working directory.
+
+
 ## [0.1.1] - 2026-11-16
 
 The plugin depends on zod 4 (`^4.6.7`), which carries the fix for GHSA-mrhx-c7xc-m3w5.

@@ -1,4 +1,7 @@
 // fixtures.ts — a host, a binding and notices that daemon tests share.
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { PROFILES_FILE } from "@rine-network/core";
 import type { PolicyFile } from "../../src/policy/schema.js";
 import { parsePolicy } from "../../src/policy/schema.js";
 import { type Binding, BindingState, type Host, type InboundNotice } from "../../src/types.js";
@@ -25,6 +28,12 @@ export const BINDING: Binding = {
 	tools: [],
 	createdAt: "2026-11-13T10:00:00.000Z",
 	appliedAt: "2026-11-13T10:00:00.000Z",
+};
+
+/** The two files a real identity-store entry holds: the `identity.json` marker and the `profiles.json` rine-core refuses a bound `.rine` without. */
+export const writeStoreIdentity = (store: string): void => {
+	writeFileSync(join(store, "identity.json"), JSON.stringify({ home: store, created_at: "2026-11-21T00:00:00Z" }));
+	writeFileSync(join(store, PROFILES_FILE), "{}");
 };
 
 export const uuidN = (n: number): string => `00000000-0000-4000-8000-${n.toString(16).padStart(12, "0")}`;

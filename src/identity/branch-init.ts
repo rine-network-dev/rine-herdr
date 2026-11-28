@@ -12,6 +12,7 @@ import {
 	deriveBranch,
 	loadOrgFromOwner,
 	principalString,
+	resolveConfigDir,
 	resolveOwnerDir,
 	saveBranchSecrets,
 	writeAtomic,
@@ -52,7 +53,7 @@ export function loadHost(paths: StatePaths): Host {
 
 export async function initHost(opts: InitOptions): Promise<Host> {
 	const { paths, apiUrl, log = () => {} } = opts;
-	const ownerDir = opts.ownerDir ?? resolveOwnerDir();
+	const ownerDir = opts.ownerDir ?? resolveOwnerDir(resolveConfigDir());
 	ensureStateDirs(paths);
 	if (opts.newOrg) {
 		assertEmptyOwnerDir(ownerDir);

@@ -1,7 +1,7 @@
 // apply.ts — `rine-herdr plan` and `rine-herdr apply`: show what the policy file changes, then carry it out.
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { resolveOwnerDir } from "@rine-network/core";
+import { resolveConfigDir, resolveOwnerDir } from "@rine-network/core";
 import { executePlan } from "../../identity/apply.js";
 import { loadHost } from "../../identity/branch-init.js";
 import { ownerDirAdvice } from "../../identity/clients.js";
@@ -46,7 +46,7 @@ interface Request {
 
 async function gather({ repo, yes, allowDirty }: Request, io: CliIo, deps: ApplyDeps): Promise<Planned> {
 	const paths = statePaths(deps.stateDir ?? resolveStateDir());
-	const ownerDir = resolveOwnerDir();
+	const ownerDir = resolveOwnerDir(resolveConfigDir());
 	const env: ApplyEnv = { paths, host: loadHost(paths), ownerDir, ipc: deps.ipc, log: io.out };
 	const repoRoot = resolve(repo ?? process.cwd());
 	const obs = await observe(env, repoRoot);

@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { recordBoundDir } from "@rine-network/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDaemonCore, type DaemonCore } from "../../src/daemon/core.js";
 import { leaseWarning } from "../../src/daemon/handlers.js";
@@ -10,7 +11,7 @@ import { bindingKey, ensureStateDirs, statePaths, type StatePaths } from "../../
 import { provisionBinding } from "../../src/identity/provision.js";
 import { type Binding, BindingState, type IpcRequest, IpcMethod, QuarantineDecision } from "../../src/types.js";
 import { FakePort, ok } from "../herdr/fake-port.js";
-import { AGENT_ID, HOST, SENDER_ID, uuidN } from "./fixtures.js";
+import { AGENT_ID, HOST, SENDER_ID, uuidN, writeStoreIdentity } from "./fixtures.js";
 
 vi.mock("../../src/identity/provision.js", () => ({ provisionBinding: vi.fn() }));
 
@@ -137,11 +138,21 @@ describe("daemon core", () => {
 	it("bind_foreignLiveLeaseInThePane_warnsButBinds", async () => {
 		const foreign = "55555555-5555-4555-8555-555555555555";
 		const body = JSON.stringify({ agentId: foreign, heartbeatAt: Date.now(), releasedAt: null });
-		const lease = join(repo, ".rine", "state", "cc", "lease.json");
-		mkdirSync(join(repo, ".rine", "state", "cc"), { recursive: true });
+		const lease = join(repo, ".rine", "state", "cc", "agents", foreign, "lease.json");
+		const store = join(root, ".config", "rine-ids", "repo");
+		mkdirSync(join(store, "state", "cc", "agents", foreign), { recursive: true, mode: 0o700 });
+		writeStoreIdentity(store);
+		symlinkSync(store, join(repo, ".rine"));
 		writeFileSync(lease, `${createHash("sha256").update(body).digest("hex")}\n${body}`);
-		const reply = (await core.handle(req(IpcMethod.Bind, { paneId: PANE }))) as { warnings: string[] };
-		expect(reply.warnings).toEqual([leaseWarning(foreign)]);
+		const realHome = process.env.HOME;
+		process.env.HOME = root;
+		try {
+			recordBoundDir(join(repo, ".rine"));
+			const reply = (await core.handle(req(IpcMethod.Bind, { paneId: PANE }))) as { warnings: string[] };
+			expect(reply.warnings).toEqual([leaseWarning(foreign)]);
+		} finally {
+			process.env.HOME = realHome;
+		}
 	});
 
 	it("forPane_boundAndUnbound_returnsTheBindingOrNull", async () => {

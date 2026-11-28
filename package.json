@@ -1,6 +1,6 @@
 {
   "name": "@rine-network/herdr",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "rine for herdr: give each herdr agent pane its own E2E-encrypted rine identity, deliver inbound messages by agent state, and keep who-talks-to-whom in a reviewed policy file.",
   "author": "mmmbs <mmmbs@proton.me>",
   "license": "EUPL-1.2",
@@ -30,9 +30,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@rine-network/core": "^0.19.1",
-    "@rine-network/mcp": "^0.17.0",
-    "@rine-network/sdk": "^0.18.0",
+    "@rine-network/core": "^0.20.0",
+    "@rine-network/mcp": "^0.18.0",
+    "@rine-network/sdk": "^0.19.0",
     "smol-toml": "^1.9.1",
     "zod": "^4.6.7"
   },

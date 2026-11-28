@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { leasePaths, leaseVerdict, LEASE_TTL_MS } from "../../src/daemon/cc-lease.js";
+import { leaseFile, leaseRoots, leaseVerdict, LEASE_TTL_MS } from "../../src/daemon/cc-lease.js";
 import { WAKE_SPACING_MS, WAKES_PER_HOUR } from "../../src/daemon/wake-budget.js";
 
 const PLUGIN_LIB = resolve(__dirname, "../../../rine-cc-plugin/plugins/rine/hooks/lib");
@@ -16,9 +16,10 @@ const load = <T>(file: string): Promise<T> => import(/* @vite-ignore */ join(PLU
 
 describe.skipIf(!present)("cc-plugin lease contract", () => {
 	it("wakeConstants_equalThePluginsOwn", async () => {
-		const lease = await load<{ WAKE_SPACING_MS: number; WAKES_PER_HOUR: number; LEASE_TTL_MS: number }>("lease.ts");
-		expect(WAKE_SPACING_MS).toBe(lease.WAKE_SPACING_MS);
-		expect(WAKES_PER_HOUR).toBe(lease.WAKES_PER_HOUR);
+		const limits = await load<{ WAKE_SPACING_MS: number; WAKES_PER_HOUR: number }>("wake-limits.ts");
+		const lease = await load<{ LEASE_TTL_MS: number }>("lease.ts");
+		expect(WAKE_SPACING_MS).toBe(limits.WAKE_SPACING_MS);
+		expect(WAKES_PER_HOUR).toBe(limits.WAKES_PER_HOUR);
 		expect(LEASE_TTL_MS).toBe(lease.LEASE_TTL_MS);
 	});
 
@@ -28,7 +29,8 @@ describe.skipIf(!present)("cc-plugin lease contract", () => {
 		try {
 			const now = Date.now();
 			const record = { nonce: "n".repeat(32), agentId: AGENT_ID, sessionId: "s", cwd: "/repo", heartbeatAt: now - 2_000, releasedAt: null, wakes: [] };
-			const [path = ""] = leasePaths(home, null);
+			const [root = ""] = leaseRoots(home, null);
+			const path = leaseFile(root, AGENT_ID);
 			mkdirSync(dirname(path), { recursive: true });
 			writeFileSync(path, await seal(JSON.stringify(record)));
 			expect(leaseVerdict(AGENT_ID, home, null, now).defer).toBe(true);
@@ -41,7 +43,8 @@ describe.skipIf(!present)("cc-plugin lease contract", () => {
 	});
 
 	it("leasePath_isTheFileThePluginWritesUnderEachRineDir", async () => {
-		const { statePath } = await load<{ statePath(rineDir: string, file: "lease"): string }>("refs.ts");
-		expect(leasePaths("/h", "/c")).toEqual([statePath("/h/.config/rine", "lease"), statePath("/c/.rine", "lease")]);
+		const { agentStatePath } = await load<{ agentStatePath(rineDir: string, agentId: string, file: "lease"): string }>("refs.ts");
+		expect(leaseRoots("/h", null).map((root) => leaseFile(root, AGENT_ID))).toEqual([agentStatePath("/h/.config/rine", AGENT_ID, "lease")]);
+		expect(agentStatePath("/c/.rine", AGENT_ID, "lease")).toBe(`/c/.rine/state/cc/agents/${AGENT_ID}/lease.json`);
 	});
 });

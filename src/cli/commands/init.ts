@@ -1,6 +1,6 @@
 // init.ts — `rine-herdr init`: create or reuse this host's branch and keep its keys.
 import { parseArgs } from "node:util";
-import { resolveApiUrl, resolveOwnerDir } from "@rine-network/core";
+import { resolveApiUrl, resolveConfigDir, resolveOwnerDir } from "@rine-network/core";
 import { initHost } from "../../identity/branch-init.js";
 import { ownerDirAdvice } from "../../identity/clients.js";
 import { resolveStateDir, statePaths } from "../../identity/paths.js";
@@ -42,7 +42,7 @@ export async function runInit(argv: readonly string[], io: CliIo, stateDir = res
 		log: io.out,
 	});
 	io.out(`host ready: branch ${host.branch} in org ${host.orgSlug}; branch keys are in ${stateDir}/branch-home`);
-	io.err(ownerDirAdvice(resolveOwnerDir()));
+	io.err(ownerDirAdvice(resolveOwnerDir(resolveConfigDir())));
 	if (values["new-org"]) io.out("store the recovery phrase offline now.");
 	io.out(NEXT_STEPS);
 	return 0;

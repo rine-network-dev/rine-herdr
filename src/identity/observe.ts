@@ -100,7 +100,7 @@ export async function observe(env: ApplyEnv, repoRoot: string): Promise<Observat
 	const loadOwner = (): AuthorityClients =>
 		ownerClients({ configDir: paths.branchHome, ownerDir: env.ownerDir, apiUrl: host.apiUrl, orgId: host.orgId });
 	const owner = need.allow || need.loosening ? loadOwner() : null;
-	const quota = owner ? await owner.sdk.getQuotas() : null;
+	const quota = owner ? await owner.sdk.admin.getQuotas() : null;
 	const allow = owner && need.allow ? await fetchAllAllow(owner.http) : [];
 
 	const seen = await Promise.all(

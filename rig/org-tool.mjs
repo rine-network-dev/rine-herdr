@@ -49,7 +49,7 @@ switch (verb) {
 	}
 	case "agent": {
 		const [label, name] = args;
-		const agent = await owner(dirs(label).ownerDir, dirs(label).configDir).createAgent(name);
+		const agent = await owner(dirs(label).ownerDir, dirs(label).configDir).admin.createAgent(name);
 		out({ id: agent.id, handle: agent.handle });
 		break;
 	}

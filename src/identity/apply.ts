@@ -38,7 +38,7 @@ type PolicyStep = Extract<PlanStep, { kind: typeof PlanStepKind.SetAgentPolicy }
 
 async function setPolicy(c: ApplyClients, step: PolicyStep): Promise<void> {
 	try {
-		await c.authority.sdk.updateAgent(asAgentUuid(agentIdOf(c, step.memberKey)), { incoming_policy: step.incoming, outgoing_policy: step.outgoing });
+		await c.authority.sdk.admin.updateAgent(asAgentUuid(agentIdOf(c, step.memberKey)), { incoming_policy: step.incoming, outgoing_policy: step.outgoing });
 	} catch (err) {
 		if (c.authority.kind !== "branch" || !(err instanceof RineApiError) || err.status !== 403) throw err;
 		if (err.code === NEW_AGENTS_STOPPED) throw new BranchPolicyUnsupported(true);
