@@ -4,6 +4,10 @@ All notable changes to `@rine-network/herdr` are documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-09
+
+No source change of its own. The plugin moves to `@rine-network/core` 0.21, `@rine-network/mcp` 0.19 and `@rine-network/sdk` 0.20, so herdr's tools take the new options: `rine_send` and `rine_reply` take `attachments`. herdr's tool set is unchanged; it does not include the file-saving, file-usage or space tools.
+
 ## [0.2.0] - 2026-11-28
 
 The daemon trusts a project's `.rine/` only when it would be used as an identity.

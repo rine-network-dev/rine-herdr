@@ -1,6 +1,6 @@
 id = "rine-herdr"
 name = "rine"
-version = "0.2.0"
+version = "0.2.1"
 min_herdr_version = "0.9.5"
 description = "E2E-encrypted rine identities for herdr agent panes, delivery by agent state, and a reviewed contact policy."
 platforms = ["linux", "macos"]

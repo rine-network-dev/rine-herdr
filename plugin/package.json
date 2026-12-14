@@ -4,6 +4,6 @@
   "description": "herdr build root for the rine plugin: npm ci installs the pinned @rine-network/herdr.",
   "license": "EUPL-1.2",
   "dependencies": {
-    "@rine-network/herdr": "0.2.0"
+    "@rine-network/herdr": "0.2.1"
   }
 }
